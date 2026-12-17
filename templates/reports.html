@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & CSV Export{% endblock %}
+{% block page_title %}Utility Reports & CSV Export{% endblock %}
+{% block page_subtitle %}Generate audit-ready reports for monthly consumption, revenue collection, pending dues, and heavy loads{% endblock %}
+
+{% block content %}
+
+<!-- Report Selector Header -->
+<div class="panel-card" style="padding: 1.25rem;">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" id="report-tab-buttons">
+      <button class="btn btn-primary btn-sm" onclick="selectReportTab('monthly_consumption')">
+        <i class="fa-solid fa-calendar-days"></i> Monthly Consumption
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="selectReportTab('customer_consumption')">
+        <i class="fa-solid fa-users"></i> Customer Consumption
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="selectReportTab('revenue')">
+        <i class="fa-solid fa-sack-dollar"></i> Revenue Report
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="selectReportTab('pending_bills')">
+        <i class="fa-solid fa-hourglass-half"></i> Pending Bills
+      </button>
+      <button class="btn btn-secondary btn-sm" onclick="selectReportTab('high_consumption')">
+        <i class="fa-solid fa-triangle-exclamation"></i> High Consumption (>500 kWh)
+      </button>
+    </div>
+
+    <div>
+      <button class="btn btn-success" id="btn-export-csv" onclick="downloadCurrentReportCSV()">
+        <i class="fa-solid fa-file-csv"></i> Export as CSV
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Report Display Table Card -->
+<div class="panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title" id="report-title-heading">
+      <i class="fa-solid fa-table"></i>
+      <span>Monthly Consumption Report</span>
+    </h2>
+    <span class="badge badge-info" id="report-count-tag">0 Records</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table" id="report-table">
+      <thead id="report-table-head">
+        <!-- Dynamic Header -->
+      </thead>
+      <tbody id="report-table-body">
+        <tr>
+          <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 2rem;">Loading report data...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    selectReportTab('monthly_consumption');
+  });
+</script>
+{% endblock %}

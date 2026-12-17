@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Load Planning{% endblock %}
+{% block page_title %}Grid Load Planning & Capacity Monitor{% endblock %}
+{% block page_subtitle %}Evaluate electrical load distribution, monitor peak demand, and optimize grid infrastructure{% endblock %}
+
+{% block content %}
+
+<!-- System Grid Status Banner -->
+<div class="panel-card" style="padding: 1.25rem;">
+  <div class="load-status-box success" id="load-status-banner">
+    <div class="load-status-icon">
+      <i class="fa-solid fa-tower-cell" id="load-status-icon"></i>
+    </div>
+    <div style="flex: 1;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="font-size: 1.15rem; font-weight: 800;" id="load-status-title">System Status: Normal Load</h3>
+        <span class="badge badge-success" id="load-status-badge">Normal Load</span>
+      </div>
+      <p style="font-size: 0.88rem; margin-top: 0.25rem;" id="load-status-desc">Grid operations optimal. Total load distribution is within balanced capacity margins.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Load Planning Core Metrics -->
+<div class="stats-grid">
+  
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Total Current Active Load</span>
+      <span class="stat-value" id="lp-total-load">-- <small style="font-size: 0.9rem;">kWh</small></span>
+      <span class="stat-subtext"><i class="fa-solid fa-bolt"></i> Active grid energy draw</span>
+    </div>
+    <div class="stat-icon-wrapper teal">
+      <i class="fa-solid fa-network-wired"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Peak Consumer Load Spike</span>
+      <span class="stat-value" id="lp-peak-load" style="color: var(--electric-rose);">-- <small style="font-size: 0.9rem;">kWh</small></span>
+      <span class="stat-subtext"><i class="fa-solid fa-volcano"></i> Maximum single meter reading</span>
+    </div>
+    <div class="stat-icon-wrapper rose">
+      <i class="fa-solid fa-chart-line-up"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Average Load / Customer</span>
+      <span class="stat-value" id="lp-avg-load">-- <small style="font-size: 0.9rem;">kWh</small></span>
+      <span class="stat-subtext"><i class="fa-solid fa-scale-balanced"></i> Mean consumption benchmark</span>
+    </div>
+    <div class="stat-icon-wrapper blue">
+      <i class="fa-solid fa-gauge"></i>
+    </div>
+  </div>
+
+</div>
+
+<!-- Grid Load Trend & Area Share Grid -->
+<div class="grid-7-3">
+  
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-wave-square"></i>
+        <span>Monthly Grid Demand & Peak Load Trend (kWh)</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartLoadDemandTrend"></canvas>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Regional Area Load Share</span>
+      </h2>
+    </div>
+    <div id="area-load-list" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 0.5rem;">
+      <p style="color: var(--slate-400); text-align: center;">Loading regional distribution...</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Heavy Consumer Hotspots Table -->
+<div class="panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>Top Grid Load Hotspots & Heavy Consumers</span>
+    </h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Customer Code</th>
+          <th>Customer Name</th>
+          <th>Meter Number</th>
+          <th>Meter Type</th>
+          <th>Location / Area</th>
+          <th>Total Cumulative Load (kWh)</th>
+          <th>Peak Demand Spike (kWh)</th>
+        </tr>
+      </thead>
+      <tbody id="lp-heavy-consumers-tbody">
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 2rem;">Loading grid hotspots...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    loadLoadPlanningPage();
+  });
+</script>
+{% endblock %}

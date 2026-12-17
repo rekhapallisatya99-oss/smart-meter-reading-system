@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Operational Dashboard{% endblock %}
+{% block page_subtitle %}Live Overview of Smart Meters, Energy Consumption & Revenue{% endblock %}
+
+{% block content %}
+
+<!-- Top Stats Grid (6 KPI Cards as requested) -->
+<div class="stats-grid">
+  
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Total Customers</span>
+      <span class="stat-value" id="stat-total-customers">--</span>
+      <span class="stat-subtext"><i class="fa-solid fa-users"></i> Registered accounts</span>
+    </div>
+    <div class="stat-icon-wrapper blue">
+      <i class="fa-solid fa-user-group"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Total Smart Meters</span>
+      <span class="stat-value" id="stat-total-meters">--</span>
+      <span class="stat-subtext"><i class="fa-solid fa-signal"></i> Active connected meters</span>
+    </div>
+    <div class="stat-icon-wrapper teal">
+      <i class="fa-solid fa-gauge-high"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Total Consumption</span>
+      <span class="stat-value" id="stat-total-consumption">-- <small style="font-size: 0.9rem;">kWh</small></span>
+      <span class="stat-subtext"><i class="fa-solid fa-bolt"></i> Lifetime energy units</span>
+    </div>
+    <div class="stat-icon-wrapper indigo">
+      <i class="fa-solid fa-bolt-lightning"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Est. Revenue (<span id="stat-revenue-month">Current</span>)</span>
+      <span class="stat-value" id="stat-month-revenue">₹0.00</span>
+      <span class="stat-subtext"><i class="fa-solid fa-indian-rupee-sign"></i> Current month bills</span>
+    </div>
+    <div class="stat-icon-wrapper emerald">
+      <i class="fa-solid fa-sack-dollar"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">Average Consumption</span>
+      <span class="stat-value" id="stat-avg-consumption">-- <small style="font-size: 0.9rem;">kWh</small></span>
+      <span class="stat-subtext"><i class="fa-solid fa-calculator"></i> Per meter reading</span>
+    </div>
+    <div class="stat-icon-wrapper amber">
+      <i class="fa-solid fa-chart-simple"></i>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-info">
+      <span class="stat-label">High Consumers</span>
+      <span class="stat-value" id="stat-high-consumers">--</span>
+      <span class="stat-subtext"><i class="fa-solid fa-triangle-exclamation"></i> Heavy load (>500 kWh)</span>
+    </div>
+    <div class="stat-icon-wrapper rose">
+      <i class="fa-solid fa-fire"></i>
+    </div>
+  </div>
+
+</div>
+
+<!-- Middle Section: Visual Charts Grid -->
+<div class="grid-7-3">
+  
+  <!-- Line Chart: Monthly Energy Demand -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Monthly Consumption Trend (kWh)</span>
+      </h2>
+      <a href="{{ url_for('analytics_page') }}" class="btn btn-secondary btn-sm">Full Analytics <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div style="height: 280px; position: relative;">
+      <canvas id="dashboardConsumptionChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Doughnut Chart: Meter Category Distribution -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-pie-chart"></i>
+        <span>Meter Category Share</span>
+      </h2>
+    </div>
+    <div style="height: 280px; position: relative;">
+      <canvas id="dashboardCategoryChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom Section: Recent Meter Readings Table -->
+<div class="panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>Recent Smart Meter Readings</span>
+    </h2>
+    <div class="panel-actions">
+      <a href="{{ url_for('readings_page') }}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-plus"></i> New Reading
+      </a>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Reading Code</th>
+          <th>Customer Name</th>
+          <th>Meter No</th>
+          <th>Reading Date</th>
+          <th>Prev (kWh)</th>
+          <th>Curr (kWh)</th>
+          <th>Units (kWh)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="recent-readings-tbody">
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--slate-400); padding: 2rem;">Loading recent meter readings...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDashboardData();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Settings & Tariff Config{% endblock %}
+{% block page_title %}Settings & Tariff Configuration{% endblock %}
+{% block page_subtitle %}Manage system parameters, view tariff brackets, and maintain database state{% endblock %}
+
+{% block content %}
+
+<div class="grid-2-col">
+  
+  <!-- Tariff Structure Reference & Configuration -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Electricity Tariff Rate Brackets</span>
+      </h2>
+      <span class="badge badge-success">Active Standard Rate</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <div class="tariff-card" style="padding: 1rem;">
+        <div>
+          <strong style="display: block; font-size: 0.95rem; color: var(--slate-800);">Tier 1: Lifeline Consumption</strong>
+          <span style="font-size: 0.8rem; color: var(--slate-500);">0 to 100 units consumed</span>
+        </div>
+        <span class="tariff-rate">₹3.00 / kWh</span>
+      </div>
+
+      <div class="tariff-card" style="padding: 1rem;">
+        <div>
+          <strong style="display: block; font-size: 0.95rem; color: var(--slate-800);">Tier 2: Standard Residential</strong>
+          <span style="font-size: 0.8rem; color: var(--slate-500);">101 to 200 units consumed</span>
+        </div>
+        <span class="tariff-rate">₹5.00 / kWh</span>
+      </div>
+
+      <div class="tariff-card" style="padding: 1rem;">
+        <div>
+          <strong style="display: block; font-size: 0.95rem; color: var(--slate-800);">Tier 3: Moderate Commercial / High Household</strong>
+          <span style="font-size: 0.8rem; color: var(--slate-500);">201 to 500 units consumed</span>
+        </div>
+        <span class="tariff-rate">₹7.00 / kWh</span>
+      </div>
+
+      <div class="tariff-card" style="padding: 1rem;">
+        <div>
+          <strong style="display: block; font-size: 0.95rem; color: var(--slate-800);">Tier 4: Heavy Commercial & Industrial</strong>
+          <span style="font-size: 0.8rem; color: var(--slate-500);">Above 500 units consumed</span>
+        </div>
+        <span class="tariff-rate">₹9.00 / kWh</span>
+      </div>
+    </div>
+
+    <div style="background-color: var(--primary-50); border: 1px solid var(--primary-200); border-radius: 8px; padding: 1rem; font-size: 0.85rem; color: var(--primary-700);">
+      <i class="fa-solid fa-circle-info"></i> Tariff rates are automatically applied to every meter reading entry upon bill generation. Surcharge of 5% tax is calculated on base consumption cost.
+    </div>
+  </div>
+
+  <!-- Database Maintenance & System Environment -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-database"></i>
+        <span>Database & System Maintenance</span>
+      </h2>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Database Engine</label>
+      <input type="text" class="form-control" value="SQLite 3 (Structured Relational DB)" readonly>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Backend Architecture</label>
+      <input type="text" class="form-control" value="Python 3 + Flask REST API Framework" readonly>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Database File Path</label>
+      <input type="text" class="form-control" value="database.db" readonly>
+    </div>
+
+    <div style="border-top: 1px solid var(--slate-200); padding-top: 1.25rem; margin-top: 1rem;">
+      <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--slate-900); margin-bottom: 0.5rem;">Reset Sample Data</h4>
+      <p style="font-size: 0.82rem; color: var(--slate-500); margin-bottom: 1rem;">
+        Re-seed the database with 15 initial customers, 15 meters, 5 months of readings, and sample bills. This resets any customized testing records.
+      </p>
+      
+      <button class="btn btn-danger" onclick="triggerResetSampleData()">
+        <i class="fa-solid fa-arrows-rotate"></i> Reset & Re-Seed Database
+      </button>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Meter Readings{% endblock %}
+{% block page_title %}Smart Meter Readings{% endblock %}
+{% block page_subtitle %}Record new meter readings, validate consumption units, and view historical logs{% endblock %}
+
+{% block content %}
+
+<!-- Quick Entry Form Card & Filters Grid -->
+<div class="grid-7-3">
+  
+  <!-- Meter Reading Entry Form -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-square-plus"></i>
+        <span>New Meter Reading Entry</span>
+      </h2>
+      <span class="badge badge-info"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Bill Generation</span>
+    </div>
+
+    <form id="readingForm" onsubmit="submitReading(event)">
+      <div class="form-row">
+        
+        <div class="form-group">
+          <label class="form-label" for="reading_customer_id">Select Customer *</label>
+          <select id="reading_customer_id" class="form-control" onchange="onCustomerSelectChange()" required>
+            <option value="">-- Choose Customer --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reading_meter_number">Meter Number</label>
+          <input type="text" id="reading_meter_number" class="form-control" placeholder="Auto-filled" readonly style="background-color: var(--slate-100);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reading_date">Reading Date *</label>
+          <input type="date" id="reading_date" class="form-control" required>
+        </div>
+
+      </div>
+
+      <div class="form-row">
+        
+        <div class="form-group">
+          <label class="form-label" for="reading_prev">Previous Reading (kWh) *</label>
+          <input type="number" step="0.1" id="reading_prev" class="form-control" placeholder="0.0" oninput="calculateUnits()" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reading_curr">Current Reading (kWh) *</label>
+          <input type="number" step="0.1" id="reading_curr" class="form-control" placeholder="0.0" oninput="calculateUnits()" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reading_units">Units Consumed (kWh)</label>
+          <input type="number" step="0.1" id="reading_units" class="form-control" placeholder="Auto-calculated" readonly style="background-color: #f0f9ff; font-weight: 700; color: var(--primary-700);">
+        </div>
+
+      </div>
+
+      <div class="form-row">
+        
+        <div class="form-group">
+          <label class="form-label" for="reading_status">Reading Status *</label>
+          <select id="reading_status" class="form-control" required>
+            <option value="Normal">Normal</option>
+            <option value="High Usage">High Usage</option>
+            <option value="Estimated">Estimated</option>
+            <option value="Faulty">Faulty</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label class="form-label" for="reading_notes">Notes / Observations</label>
+          <input type="text" id="reading_notes" class="form-control" placeholder="e.g. Regular monthly cycle check">
+        </div>
+
+      </div>
+
+      <!-- Live Tariff Est Banner -->
+      <div id="tariff-est-banner" style="display: none; background-color: var(--primary-50); border: 1px solid var(--primary-200); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--primary-700);">
+        <i class="fa-solid fa-calculator"></i> Estimated Bill: <strong id="tariff-est-amount">₹0.00</strong> (Includes 5% tax)
+      </div>
+
+      <!-- Realtime Validation Alert -->
+      <div id="reading-validation-alert" style="display: none; background-color: #ffe4e6; border: 1px solid #fecdd3; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: #9f1239;">
+        <i class="fa-solid fa-triangle-exclamation"></i> <strong>Invalid Reading:</strong> Current reading cannot be lower than Previous reading!
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+        <button type="reset" class="btn btn-secondary" onclick="resetReadingForm()">Reset</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmitReading">
+          <i class="fa-solid fa-check"></i> Submit Reading & Generate Bill
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tariff Structure Quick Reference Panel -->
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-tags"></i>
+        <span>Tariff Structure</span>
+      </h2>
+    </div>
+    
+    <div class="tariff-card">
+      <span class="tariff-range">0 – 100 Units</span>
+      <span class="tariff-rate">₹3.00 / unit</span>
+    </div>
+    <div class="tariff-card">
+      <span class="tariff-range">101 – 200 Units</span>
+      <span class="tariff-rate">₹5.00 / unit</span>
+    </div>
+    <div class="tariff-card">
+      <span class="tariff-range">201 – 500 Units</span>
+      <span class="tariff-rate">₹7.00 / unit</span>
+    </div>
+    <div class="tariff-card">
+      <span class="tariff-range">Above 500 Units</span>
+      <span class="tariff-rate">₹9.00 / unit</span>
+    </div>
+
+    <div style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.5rem; text-align: center;">
+      * Standard utility surcharge of 5% tax applies automatically to all bills.
+    </div>
+  </div>
+
+</div>
+
+<!-- Filter Bar & Readings Log Table -->
+<div class="panel-card" style="margin-top: 1.5rem;">
+  <div class="panel-header">
+    <h2 class="panel-title">
+      <i class="fa-solid fa-list-check"></i>
+      <span>Meter Readings History</span>
+    </h2>
+  </div>
+
+  <div class="filter-bar" style="margin-bottom: 1rem;">
+    <div style="flex: 1; min-width: 200px;">
+      <input type="text" id="filter-search-reading" class="form-control" placeholder="Search by customer or meter..." onkeyup="filterReadings()">
+    </div>
+    
+    <div style="width: 170px;">
+      <input type="month" id="filter-month-reading" class="form-control" onchange="filterReadings()">
+    </div>
+
+    <div style="width: 170px;">
+      <select id="filter-status-reading" class="form-control" onchange="filterReadings()">
+        <option value="">All Statuses</option>
+        <option value="Normal">Normal</option>
+        <option value="High Usage">High Usage</option>
+        <option value="Estimated">Estimated</option>
+        <option value="Faulty">Faulty</option>
+      </select>
+    </div>
+
+    <button class="btn btn-secondary btn-sm" onclick="clearReadingFilters()">Reset Filters</button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Reading Code</th>
+          <th>Customer Name</th>
+          <th>Meter Number</th>
+          <th>Reading Date</th>
+          <th>Prev (kWh)</th>
+          <th>Curr (kWh)</th>
+          <th>Consumed (kWh)</th>
+          <th>Status</th>
+          <th>Bill Linked</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="readings-table-body">
+        <tr>
+          <td colspan="10" style="text-align: center; color: var(--slate-400); padding: 2rem;">Loading meter readings...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    loadCustomerDropdown();
+    loadReadings();
+    document.getElementById('reading_date').value = new Date().toISOString().split('T')[0];
+  });
+</script>
+{% endblock %}

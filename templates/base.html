@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Meter Reading System{% endblock %} - ElectroGrid</title>
+  
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="app-wrapper">
+  
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('dashboard_page') }}" class="brand-logo">
+        <i class="fa-solid fa-bolt-lightning"></i>
+        <span>ElectroGrid</span>
+        <span class="brand-badge">SMRS</span>
+      </a>
+    </div>
+    
+    <nav class="sidebar-menu">
+      <div class="menu-category">Main Operations</div>
+      
+      <a href="{{ url_for('dashboard_page') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      
+      <a href="{{ url_for('customers_page') }}" class="nav-item {% if active_page == 'customers' %}active{% endif %}">
+        <i class="fa-solid fa-users"></i>
+        <span>Customer Management</span>
+      </a>
+      
+      <a href="{{ url_for('readings_page') }}" class="nav-item {% if active_page == 'readings' %}active{% endif %}">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Meter Readings</span>
+      </a>
+      
+      <a href="{{ url_for('billing_page') }}" class="nav-item {% if active_page == 'billing' %}active{% endif %}">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        <span>Billing System</span>
+      </a>
+      
+      <div class="menu-category">Intelligence & Reports</div>
+      
+      <a href="{{ url_for('analytics_page') }}" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Consumption Analytics</span>
+      </a>
+      
+      <a href="{{ url_for('load_planning_page') }}" class="nav-item {% if active_page == 'load_planning' %}active{% endif %}">
+        <i class="fa-solid fa-network-wired"></i>
+        <span>Load Planning</span>
+      </a>
+      
+      <a href="{{ url_for('reports_page') }}" class="nav-item {% if active_page == 'reports' %}active{% endif %}">
+        <i class="fa-solid fa-file-export"></i>
+        <span>Reports & Export</span>
+      </a>
+      
+      <div class="menu-category">System</div>
+      
+      <a href="{{ url_for('settings_page') }}" class="nav-item {% if active_page == 'settings' %}active{% endif %}">
+        <i class="fa-solid fa-sliders"></i>
+        <span>Settings & Tariff</span>
+      </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <div class="user-profile-mini">
+        <div class="avatar">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{ session.get('name', 'Administrator') }}</span>
+          <span class="user-role">{{ session.get('role', 'System Admin') }}</span>
+        </div>
+      </div>
+      <button class="btn-logout-icon" onclick="logoutUser()" title="Sign Out">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="page-title-box">
+          <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+          <p class="page-subtitle">{% block page_subtitle %}Smart Metering & Grid Management System{% endblock %}</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="system-status-chip">
+          <span class="status-dot"></span>
+          <span>Grid Online</span>
+        </div>
+
+        <div class="user-profile-mini" style="display: flex; gap: 0.5rem; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--slate-600); font-weight: 500;" id="live-clock"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body Container -->
+    <div class="page-container">
+      {% block content %}{% endblock %}
+    </div>
+
+  </main>
+
+</div>
+
+<!-- Toast Notifications Container -->
+<div id="toast-container"></div>
+
+<!-- Scripts -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

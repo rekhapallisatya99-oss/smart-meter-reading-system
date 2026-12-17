@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Consumption Analytics{% endblock %}
+{% block page_title %}Consumption & Revenue Analytics{% endblock %}
+{% block page_subtitle %}In-depth energy consumption trends, customer load breakdown, and revenue insights{% endblock %}
+
+{% block content %}
+
+<!-- Analytics Grid 1: Monthly Consumption & Daily Consumption -->
+<div class="grid-2-col">
+  
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Monthly Electricity Consumption (kWh)</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartMonthlyConsumption"></canvas>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Daily / Recent Consumption Spikes (kWh)</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartDailyConsumption"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Analytics Grid 2: Highest Consuming Customers & Category Share -->
+<div class="grid-7-3" style="margin-top: 1.5rem;">
+  
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-crown"></i>
+        <span>Top Highest Consuming Customers</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartTopConsumers"></canvas>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-chart-pie"></i>
+        <span>Consumption by Meter Type</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartMeterTypeShare"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Analytics Grid 3: Monthly Revenue & Paid vs Pending Bills -->
+<div class="grid-2-col" style="margin-top: 1.5rem;">
+  
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-money-bill-trend-up"></i>
+        <span>Monthly Revenue Trend (₹)</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartMonthlyRevenue"></canvas>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-circle-half-stroke"></i>
+        <span>Paid vs Pending Revenue Distribution</span>
+      </h2>
+    </div>
+    <div style="height: 300px; position: relative;">
+      <canvas id="chartBillStatusRevenue"></canvas>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    loadAnalyticsPage();
+  });
+</script>
+{% endblock %}

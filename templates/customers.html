@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Management{% endblock %}
+{% block page_title %}Customer Management{% endblock %}
+{% block page_subtitle %}Register, view, search, edit and manage utility customer profiles{% endblock %}
+
+{% block content %}
+
+<!-- Header Action & Filter Bar -->
+<div class="panel-card" style="padding: 1rem 1.5rem;">
+  <div class="filter-bar" style="background: none; padding: 0; border: none;">
+    <div style="flex: 1; min-width: 250px; position: relative;">
+      <input type="text" id="customer-search-input" class="form-control" placeholder="Search by name, code, phone or meter no..." onkeyup="filterCustomers()">
+    </div>
+    
+    <div style="width: 200px;">
+      <select id="customer-type-filter" class="form-control" onchange="filterCustomers()">
+        <option value="">All Meter Types</option>
+        <option value="Single Phase Domestic">Single Phase Domestic</option>
+        <option value="Three Phase Commercial">Three Phase Commercial</option>
+        <option value="Solar Dual-Way">Solar Dual-Way</option>
+        <option value="Industrial High Load">Industrial High Load</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" onclick="openAddCustomerModal()">
+      <i class="fa-solid fa-user-plus"></i> Register Customer
+    </button>
+  </div>
+</div>
+
+<!-- Customers Data Table -->
+<div class="panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title">
+      <i class="fa-solid fa-users"></i>
+      <span>Customer Directory</span>
+      <span class="badge badge-info" id="customer-count-badge">0 Customers</span>
+    </h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Customer Code</th>
+          <th>Full Name</th>
+          <th>Meter Number</th>
+          <th>Meter Type</th>
+          <th>Phone Number</th>
+          <th>Connection Date</th>
+          <th>Address</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="customers-table-body">
+        <tr>
+          <td colspan="8" style="text-align: center; color: var(--slate-400); padding: 2rem;">Loading customers...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add / Edit Customer -->
+<div class="modal-overlay" id="customerModal">
+  <div class="modal-container">
+    <div class="modal-header">
+      <h3 class="modal-title" id="customerModalTitle">Register New Customer</h3>
+      <button class="modal-close" onclick="closeCustomerModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <form id="customerForm" onsubmit="saveCustomer(event)">
+      <div class="modal-body">
+        <input type="hidden" id="customer_db_id">
+
+        <div class="form-group">
+          <label class="form-label" for="cust_name">Customer Full Name *</label>
+          <input type="text" id="cust_name" class="form-control" placeholder="e.g. Rajesh Sharma" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cust_meter_number">Meter Number *</label>
+            <input type="text" id="cust_meter_number" class="form-control" placeholder="e.g. MTR-8820" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cust_meter_type">Meter Type *</label>
+            <select id="cust_meter_type" class="form-control" required>
+              <option value="Single Phase Domestic">Single Phase Domestic</option>
+              <option value="Three Phase Commercial">Three Phase Commercial</option>
+              <option value="Solar Dual-Way">Solar Dual-Way</option>
+              <option value="Industrial High Load">Industrial High Load</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="cust_phone">Phone Number *</label>
+            <input type="text" id="cust_phone" class="form-control" placeholder="+91 98765 43210" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cust_connection_date">Connection Date *</label>
+            <input type="date" id="cust_connection_date" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cust_address">Service Address *</label>
+          <textarea id="cust_address" class="form-control" rows="2" placeholder="Full service installation address..." required></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeCustomerModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveCustomer">
+          <i class="fa-solid fa-floppy-disk"></i> Save Customer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: View Customer Details & History -->
+<div class="modal-overlay" id="viewCustomerModal">
+  <div class="modal-container" style="max-width: 750px;">
+    <div class="modal-header">
+      <h3 class="modal-title">Customer Profile & Utility History</h3>
+      <button class="modal-close" onclick="closeViewCustomerModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="viewCustomerContent">
+      <p style="text-align: center; color: var(--slate-400);">Loading details...</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="closeViewCustomerModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    loadCustomers();
+    // Set default connection date to today
+    document.getElementById('cust_connection_date').value = new Date().toISOString().split('T')[0];
+  });
+</script>
+{% endblock %}
